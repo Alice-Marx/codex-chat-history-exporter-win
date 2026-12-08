@@ -1,0 +1,41 @@
+{
+  "name": "codex-chat-exporter-win",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Export local ChatGPT Desktop Codex sessions as Markdown on Windows.",
+  "license": "MIT",
+  "main": "dist/main.js",
+  "scripts": {
+    "build": "tsc -p tsconfig.json",
+    "start": "npm run build && electron .",
+    "test": "npm run build && node --test",
+    "package:win": "npm run build && electron-builder --win portable --x64",
+    "package:win:dir": "npm run build && electron-builder --win --x64 --dir"
+  },
+  "devDependencies": {
+    "@types/node": "^24.0.0",
+    "electron": "44.7.0",
+    "electron-builder": "26.18.0",
+    "typescript": "~5.9.3"
+  },
+  "build": {
+    "appId": "com.codexchatexporter.windows",
+    "productName": "Codex Chat Exporter",
+    "electronDist": "node_modules/electron/dist",
+    "directories": {
+      "output": "release"
+    },
+    "files": [
+      "dist/**/*",
+      "src/renderer/**/*",
+      "media/desktop-app.ico",
+      "LICENSE"
+    ],
+    "win": {
+      "icon": "media/desktop-app.ico",
+      "target": "portable",
+      "signAndEditExecutable": false,
+      "artifactName": "Codex-Chat-Exporter-${version}-win-${arch}.${ext}"
+    }
+  }
+}

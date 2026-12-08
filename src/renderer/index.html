@@ -1,0 +1,111 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; base-uri 'none'; form-action 'none'">
+  <title>Codex Chat Exporter</title>
+  <link rel="stylesheet" href="style.css">
+  <script src="app.js" defer></script>
+</head>
+<body>
+  <header class="topbar">
+    <div class="identity">
+      <span class="app-icon" aria-hidden="true"><i></i></span>
+      <div><h1>Codex Chat Exporter</h1><p data-t="subtitle">Local Codex history to Markdown</p></div>
+    </div>
+    <label class="language"><span data-t="language">Interface language</span>
+      <select id="language">
+        <option value="system" data-t="system">Follow system</option>
+        <option value="zh">中文</option>
+        <option value="en">English</option>
+      </select>
+    </label>
+  </header>
+
+  <main class="workspace">
+    <section class="panel catalog" aria-labelledby="catalog-title">
+      <div class="panel-head">
+        <div><h2 id="catalog-title" data-t="sessions">Sessions</h2><p id="catalog-meta" aria-live="polite"></p></div>
+        <button id="refresh" class="button quiet"><span class="refresh-icon" aria-hidden="true">↻</span><span data-t="refresh">Refresh</span></button>
+      </div>
+      <div class="filters">
+        <label class="search title-search"><span data-t="title">Title</span><input id="title" type="search" data-placeholder="searchTitle" placeholder="Search titles"></label>
+        <label class="search path-search"><span data-t="path">Workspace path</span><input id="path" type="search" data-placeholder="searchPath" placeholder="Search paths"></label>
+        <label class="relation-filter"><span data-t="relation">Relationship</span>
+          <select id="relation">
+            <option value="all" data-t="all">All sessions</option>
+            <option value="main" data-t="main">Main sessions</option>
+            <option value="child" data-t="child">Child sessions</option>
+            <option value="internal" data-t="internal">Internal sessions</option>
+          </select>
+        </label>
+        <label class="from"><span data-t="from">Updated from</span><input id="from" type="text" maxlength="10" placeholder="YYYY-MM-DD" autocomplete="off"></label>
+        <label class="to"><span data-t="to">Updated through</span><input id="to" type="text" maxlength="10" placeholder="YYYY-MM-DD" autocomplete="off"></label>
+        <div class="filter-buttons">
+          <button id="related" class="button quiet" hidden></button>
+          <button id="reset" class="button text-button" data-t="reset">Clear filters</button>
+        </div>
+      </div>
+      <div class="table-scroll">
+        <table>
+          <thead><tr>
+            <th scope="col" class="check-column"><input type="checkbox" id="select-all" data-aria="selectMatches" aria-label="Select matching sessions"></th>
+            <th scope="col" data-t="sessionName">Session</th>
+            <th scope="col" data-t="updated" class="date-column">Updated</th>
+            <th scope="col" data-t="type" class="type-column">Type</th>
+          </tr></thead>
+          <tbody id="rows"></tbody>
+        </table>
+        <div class="empty" id="empty" hidden><div class="empty-icon" aria-hidden="true">☷</div><p id="empty-text"></p></div>
+      </div>
+      <div class="table-foot"><span id="matches"></span><button class="button text-button" id="clear-selection" data-t="clearSelection">Clear selection</button></div>
+    </section>
+
+    <aside class="panel configuration" aria-labelledby="config-title">
+      <div class="panel-head"><div><h2 id="config-title" data-t="settings">Export settings</h2><p data-t="settingsHint">Choose what goes into your Markdown files.</p></div></div>
+      <div class="config-scroll">
+        <section class="config-section">
+          <h3 data-t="mode">Export mode</h3>
+          <div class="presets" id="presets" role="group" data-aria="mode"></div>
+          <div id="custom-row" hidden>
+            <label><span data-t="customModes">Custom modes</span><select id="custom-modes"></select></label>
+            <button class="button quiet" id="delete-mode" data-t="delete">Delete</button>
+          </div>
+          <label class="appendix"><input type="checkbox" id="appendix"><span><strong data-t="appendix">Include child sessions</strong><small data-t="appendixHint">Add linked sessions as a Markdown appendix.</small></span></label>
+          <details id="advanced">
+            <summary data-t="customize">Customize contents</summary>
+            <div class="advanced-options">
+              <div id="sections"></div>
+              <label><input type="checkbox" id="timestamps"><span data-t="timestamps">Message timestamps</span></label>
+              <label><input type="checkbox" id="split"><span data-t="split">Separate context and tools into files</span></label>
+              <label id="tools-label"><span data-t="toolDetail">Tool detail</span><select id="tool-detail"><option value="summary" data-t="summary">Summary</option><option value="full" data-t="full">Full records</option></select></label>
+              <div class="save-row">
+                <input id="mode-name" type="text" maxlength="80" data-placeholder="modeName" data-aria="modeName" placeholder="New mode name" aria-label="New mode name">
+                <button class="button quiet" id="save-mode" data-t="save">Save mode</button>
+              </div>
+            </div>
+          </details>
+        </section>
+        <section class="config-section folders">
+          <h3 data-t="folders">Folders</h3>
+          <label><span data-t="dataFolder">Codex data folder</span><span class="directory"><input id="root" readonly data-aria="dataFolder"><button class="button quiet" id="choose-root" data-t="browse" data-aria="browseRoot">Browse</button></span></label>
+          <label><span data-t="exportFolder">Export folder</span><span class="directory"><input id="output" readonly data-aria="exportFolder"><button class="button quiet" id="choose-output" data-t="browse" data-aria="browseOutput">Browse</button></span></label>
+        </section>
+      </div>
+    </aside>
+  </main>
+
+  <footer class="bottom">
+    <div class="selection">
+      <span class="selection-icon" aria-hidden="true">✓</span>
+      <div><strong id="selected" aria-live="polite"></strong><div id="status" role="status"></div></div>
+    </div>
+    <div class="actions">
+      <progress id="progress" max="1" value="0" hidden></progress>
+      <button id="open-export" class="button quiet" data-t="openFolder" hidden>Open export folder</button>
+      <button id="export" class="button primary" disabled><span class="download-icon" aria-hidden="true"></span><span data-t="export">Export Markdown</span></button>
+    </div>
+  </footer>
+</body>
+</html>
